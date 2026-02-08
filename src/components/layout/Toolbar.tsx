@@ -14,7 +14,19 @@ import { SplitMapDialog } from "@/components/dialogs/SplitMapDialog";
 import { JoinMapDialog } from "@/components/dialogs/JoinMapDialog";
 import type { SizeModifier, ToolMode } from "@/core/types";
 
-export function Toolbar() {
+interface ToolbarProps {
+  onToggleSidebar?: () => void;
+  onToggleProperties?: () => void;
+  sidebarCollapsed?: boolean;
+  propertiesCollapsed?: boolean;
+}
+
+export function Toolbar({
+  onToggleSidebar,
+  onToggleProperties,
+  sidebarCollapsed,
+  propertiesCollapsed,
+}: ToolbarProps = {}) {
   const toolMode = useEditorStore((s) => s.toolMode);
   const sizeModifier = useEditorStore((s) => s.sizeModifier);
   const showGrid = useEditorStore((s) => s.showGrid);
