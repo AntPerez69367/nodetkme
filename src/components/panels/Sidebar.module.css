@@ -1,0 +1,115 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.header {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.search {
+  width: 100%;
+  font-size: var(--text-sm);
+  border-radius: 4px;
+  margin-bottom: var(--space-2);
+}
+
+.viewSizeToggle {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.sizeButton {
+  padding: var(--space-1) var(--space-2);
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  min-width: 32px;
+}
+
+.sizeButton:hover {
+  background: var(--border);
+  color: var(--text-primary);
+}
+
+.sizeButton.active {
+  background: var(--accent-cyan);
+  color: white;
+  box-shadow: var(--glow-cyan);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.section {
+  border-bottom: 1px solid var(--border);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-tertiary);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast);
+}
+
+.sectionHeader:hover {
+  background: var(--border);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.badge {
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast);
+}
+
+.chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.sectionContent {
+  max-height: 500px;
+  overflow: hidden;
+  transition: max-height var(--transition-medium);
+}
+
+.sectionContent.collapsed {
+  max-height: 0;
+}
