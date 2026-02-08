@@ -3,6 +3,7 @@ import {
   FileText,
   FolderOpen,
   Save,
+  FileDown,
   Image,
   Scissors,
   Merge,
@@ -181,6 +182,13 @@ export function Toolbar({
             data-tooltip="Save as .cmp"
           >
             <Save />
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => handleSave(false)}
+            data-tooltip="Save as .map"
+          >
+            <FileDown />
           </button>
           <button
             className={styles.button}
