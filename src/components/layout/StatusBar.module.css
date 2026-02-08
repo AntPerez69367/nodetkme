@@ -1,0 +1,51 @@
+.statusBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--statusbar-height);
+  padding: 0 var(--space-4);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.monospace {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.active {
+  color: var(--accent-cyan);
+}
+
+.status {
+  color: var(--text-primary);
+  animation: fadeOut 3s forwards;
+}
+
+@keyframes fadeOut {
+  0%, 80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+}
