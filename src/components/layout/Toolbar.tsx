@@ -1,4 +1,31 @@
 import { useState } from "react";
+import {
+  FileText,
+  FolderOpen,
+  Save,
+  Image,
+  Scissors,
+  Merge,
+  Undo2,
+  Redo2,
+  Lock,
+  LockOpen,
+  Maximize2,
+  Copy,
+  CheckSquare,
+  Eye,
+  EyeOff,
+  PaintBucket,
+  Box,
+  Hand,
+  Package,
+  Info,
+  Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { useEditorStore } from "@/state/EditorStore";
 import { useMapEditor } from "@/state/useMapEditor";
 import { useAssets } from "@/state/useAssets";
@@ -13,6 +40,7 @@ import { AboutDialog } from "@/components/dialogs/AboutDialog";
 import { SplitMapDialog } from "@/components/dialogs/SplitMapDialog";
 import { JoinMapDialog } from "@/components/dialogs/JoinMapDialog";
 import type { SizeModifier, ToolMode } from "@/core/types";
+import styles from "./Toolbar.module.css";
 
 interface ToolbarProps {
   onToggleSidebar?: () => void;
@@ -37,9 +65,6 @@ export function Toolbar({
   const undoLen = useEditorStore((s) => s.undoStack.length);
   const redoLen = useEditorStore((s) => s.redoStack.length);
   const mapName = useEditorStore((s) => s.map.name);
-  const mapWidth = useEditorStore((s) => s.map.size.width);
-  const mapHeight = useEditorStore((s) => s.map.size.height);
-  const focusedTile = useEditorStore((s) => s.focusedTile);
 
   const setToolMode = useEditorStore((s) => s.setToolMode);
   const setSizeModifier = useEditorStore((s) => s.setSizeModifier);
@@ -120,107 +145,226 @@ export function Toolbar({
 
   return (
     <>
-      <div className="toolbar">
-        <div className="toolbar-group">
-          <button onClick={() => setShowNewMap(true)} title="New Map">New</button>
-          <button onClick={handleOpen} title="Open Map">Open</button>
-          <button onClick={() => handleSave(true)} title="Save as .cmp">Save</button>
-          <button onClick={() => handleSave(false)} title="Save as .map">Save .map</button>
-          <button onClick={handleSavePng} title="Save as PNG">PNG</button>
-          <button onClick={() => setShowSplit(true)} title="Split Map">Split</button>
-          <button onClick={() => setShowJoin(true)} title="Join Map">Join</button>
-        </div>
-
-        <div className="toolbar-separator" />
-
-        <div className="toolbar-group">
-          <button onClick={handleLoadAssets} title="Load game assets (EPF, PAL, TBL files)">
-            {status.state === "loading" ? status.message : "Load Assets"}
-          </button>
-          {status.state === "error" && (
-            <span className="toolbar-error">{status.error}</span>
-          )}
-        </div>
-
-        <div className="toolbar-separator" />
-
-        <div className="toolbar-group">
-          <button onClick={undo} disabled={undoLen === 0} title="Undo (Ctrl+Z)">
-            Undo
-          </button>
-          <button onClick={redo} disabled={redoLen === 0} title="Redo (Ctrl+Y)">
-            Redo
-          </button>
-        </div>
-
-        <div className="toolbar-separator" />
-
-        <div className="toolbar-group">
+      <div className={styles.toolbar}>
+        {/* Sidebar toggle */}
+        <div className={styles.group}>
           <button
-            onClick={toggleEditable}
-            className={isEditable ? "active" : ""}
-            title="Toggle Editable (Ctrl+E)"
+            className={styles.button}
+            onClick={onToggleSidebar}
+            data-tooltip={sidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
           >
-            {isEditable ? "Editable" : "Locked"}
-          </button>
-          <button onClick={() => setShowResize(true)} title="Resize Map (Ctrl+R)">
-            Resize
-          </button>
-          <button onClick={() => setShowCopySection(true)} title="Copy Section">
-            Copy Section
-          </button>
-          <button onClick={() => setAllPass(true)} title="Enable All Passable">
-            All Pass
+            {sidebarCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </button>
         </div>
 
-        <div className="toolbar-separator" />
+        <div className={styles.separator} />
 
-        <div className="toolbar-group">
-          <button onClick={toggleGrid} className={showGrid ? "active" : ""}>Grid</button>
-          <button onClick={togglePass} className={showPass ? "active" : ""}>Pass</button>
-          <button onClick={toggleShowTiles} className={showTiles ? "active" : ""}>Tiles</button>
-          <button onClick={toggleShowObjects} className={showObjects ? "active" : ""}>Objects</button>
+        {/* File operations */}
+        <div className={styles.group}>
+          <button
+            className={styles.button}
+            onClick={() => setShowNewMap(true)}
+            data-tooltip="New Map"
+          >
+            <FileText />
+          </button>
+          <button
+            className={styles.button}
+            onClick={handleOpen}
+            data-tooltip="Open Map"
+          >
+            <FolderOpen />
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => handleSave(true)}
+            data-tooltip="Save as .cmp"
+          >
+            <Save />
+          </button>
+          <button
+            className={styles.button}
+            onClick={handleSavePng}
+            data-tooltip="Export as PNG"
+          >
+            <Image />
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => setShowSplit(true)}
+            data-tooltip="Split Map"
+          >
+            <Scissors />
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => setShowJoin(true)}
+            data-tooltip="Join Maps"
+          >
+            <Merge />
+          </button>
         </div>
 
-        <div className="toolbar-separator" />
+        <div className={styles.separator} />
 
-        <div className="toolbar-group">
+        {/* Edit operations */}
+        <div className={styles.group}>
+          <button
+            className={styles.button}
+            onClick={undo}
+            disabled={undoLen === 0}
+            data-tooltip="Undo (Ctrl+Z)"
+          >
+            <Undo2 />
+          </button>
+          <button
+            className={styles.button}
+            onClick={redo}
+            disabled={redoLen === 0}
+            data-tooltip="Redo (Ctrl+Y)"
+          >
+            <Redo2 />
+          </button>
+          <button
+            className={`${styles.button} ${isEditable ? styles.active : ""}`}
+            onClick={toggleEditable}
+            data-tooltip={isEditable ? "Lock Map (Ctrl+E)" : "Unlock Map (Ctrl+E)"}
+          >
+            {isEditable ? <LockOpen /> : <Lock />}
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => setShowResize(true)}
+            data-tooltip="Resize Map (Ctrl+R)"
+          >
+            <Maximize2 />
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => setShowCopySection(true)}
+            data-tooltip="Copy Section"
+          >
+            <Copy />
+          </button>
+          <button
+            className={styles.button}
+            onClick={() => setAllPass(true)}
+            data-tooltip="Set All Passable"
+          >
+            <CheckSquare />
+          </button>
+        </div>
+
+        <div className={styles.separator} />
+
+        {/* View toggles */}
+        <div className={styles.group}>
+          <button
+            className={`${styles.button} ${showGrid ? styles.active : ""}`}
+            onClick={toggleGrid}
+            data-tooltip="Toggle Grid"
+          >
+            {showGrid ? <Eye /> : <EyeOff />}
+          </button>
+          <button
+            className={`${styles.button} ${showPass ? styles.active : ""}`}
+            onClick={togglePass}
+            data-tooltip="Toggle Passability"
+          >
+            {showPass ? <Eye /> : <EyeOff />}
+          </button>
+          <button
+            className={`${styles.button} ${showTiles ? styles.active : ""}`}
+            onClick={toggleShowTiles}
+            data-tooltip="Toggle Tiles"
+          >
+            {showTiles ? <Eye /> : <EyeOff />}
+          </button>
+          <button
+            className={`${styles.button} ${showObjects ? styles.active : ""}`}
+            onClick={toggleShowObjects}
+            data-tooltip="Toggle Objects"
+          >
+            {showObjects ? <Eye /> : <EyeOff />}
+          </button>
+        </div>
+
+        <div className={styles.separator} />
+
+        {/* Zoom levels */}
+        <div className={styles.group}>
           {([24, 36, 48] as SizeModifier[]).map((s) => (
             <button
               key={s}
+              className={`${styles.textButton} ${sizeModifier === s ? styles.active : ""}`}
               onClick={() => setSizeModifier(s)}
-              className={sizeModifier === s ? "active" : ""}
             >
               {s}x
             </button>
           ))}
         </div>
 
-        <div className="toolbar-separator" />
+        <div className={styles.separator} />
 
-        <div className="toolbar-group">
-          {(
-            [
-              ["paintTile", "Tile"],
-              ["paintObject", "Object"],
-              ["togglePass", "Pass"],
-            ] as [ToolMode, string][]
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              onClick={() => setToolMode(mode)}
-              className={toolMode === mode ? "active" : ""}
-            >
-              {label}
-            </button>
-          ))}
+        {/* Tool modes */}
+        <div className={styles.group}>
+          <button
+            className={`${styles.button} ${toolMode === "paintTile" ? styles.active : ""}`}
+            onClick={() => setToolMode("paintTile")}
+            data-tooltip="Paint Tile"
+          >
+            <PaintBucket />
+          </button>
+          <button
+            className={`${styles.button} ${toolMode === "paintObject" ? styles.active : ""}`}
+            onClick={() => setToolMode("paintObject")}
+            data-tooltip="Paint Object"
+          >
+            <Box />
+          </button>
+          <button
+            className={`${styles.button} ${toolMode === "togglePass" ? styles.active : ""}`}
+            onClick={() => setToolMode("togglePass")}
+            data-tooltip="Toggle Passability"
+          >
+            <Hand />
+          </button>
         </div>
 
-        <div className="toolbar-separator" />
+        <div className={styles.separator} />
 
-        <div className="toolbar-group">
-          <button onClick={() => setShowAbout(true)}>About</button>
+        {/* Assets & Help */}
+        <div className={styles.group}>
+          <button
+            className={`${styles.button} ${status.state === "loading" ? styles.loadingButton : ""}`}
+            onClick={handleLoadAssets}
+            data-tooltip="Load Assets (EPF, PAL, TBL files)"
+          >
+            {status.state === "loading" ? <Loader2 /> : <Package />}
+          </button>
+          {status.state === "error" && (
+            <span className={styles.errorText}>{status.error}</span>
+          )}
+          <button
+            className={styles.button}
+            onClick={() => setShowAbout(true)}
+            data-tooltip="About"
+          >
+            <Info />
+          </button>
+        </div>
+
+        <div className={styles.separator} />
+
+        {/* Properties toggle */}
+        <div className={styles.group}>
+          <button
+            className={styles.button}
+            onClick={onToggleProperties}
+            data-tooltip={propertiesCollapsed ? "Show Properties" : "Hide Properties"}
+          >
+            {propertiesCollapsed ? <ChevronUp /> : <ChevronDown />}
+          </button>
         </div>
       </div>
 
@@ -233,17 +377,17 @@ export function Toolbar({
         open={showResize}
         onClose={() => setShowResize(false)}
         onConfirm={(w, h) => resizeMap({ width: w, height: h })}
-        currentWidth={mapWidth}
-        currentHeight={mapHeight}
+        currentWidth={useEditorStore.getState().map.size.width}
+        currentHeight={useEditorStore.getState().map.size.height}
       />
       <CopySectionDialog
         open={showCopySection}
         onClose={() => setShowCopySection(false)}
         onConfirm={handleCopySection}
-        focusedX={focusedTile.x}
-        focusedY={focusedTile.y}
-        mapWidth={mapWidth}
-        mapHeight={mapHeight}
+        focusedX={useEditorStore.getState().focusedTile.x}
+        focusedY={useEditorStore.getState().focusedTile.y}
+        mapWidth={useEditorStore.getState().map.size.width}
+        mapHeight={useEditorStore.getState().map.size.height}
       />
       <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} />
       <SplitMapDialog open={showSplit} onClose={() => setShowSplit(false)} />
