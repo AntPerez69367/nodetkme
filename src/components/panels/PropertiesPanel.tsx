@@ -1,53 +1,125 @@
+import { useState } from "react";
 import { useEditorStore } from "@/state/EditorStore";
+import styles from "./PropertiesPanel.module.css";
+
+type Tab = "cell" | "selection" | "map";
 
 export function PropertiesPanel() {
-  const focusedTile = useEditorStore((s) => s.focusedTile);
-  const map = useEditorStore((s) => s.map);
+  const [activeTab, setActiveTab] = useState<Tab>("cell");
 
-  const tile =
-    focusedTile.x >= 0 && focusedTile.y >= 0
-      ? map.getTile(focusedTile.x, focusedTile.y)
-      : null;
+  const map = useEditorStore((s) => s.map);
+  const focusedTile = useEditorStore((s) => s.focusedTile);
+  const selectedTile = useEditorStore((s) => s.selectedTile);
+  const selectedObject = useEditorStore((s) => s.selectedObject);
+  const setMapName = useEditorStore((s) => s.setMapName);
+
+  // Get cell data at focused position
+  const cellData = map.cells[focusedTile.y]?.[focusedTile.x];
 
   return (
-    <div className="properties-panel">
-      <h3>Properties</h3>
-      <div className="properties-section">
-        <h4>Map</h4>
-        <div className="prop-row">
-          <span>Name</span>
-          <span>{map.name}</span>
-        </div>
-        <div className="prop-row">
-          <span>Size</span>
-          <span>{map.size.width} x {map.size.height}</span>
-        </div>
-        <div className="prop-row">
-          <span>Passable</span>
-          <span>{map.totalPassable}</span>
-        </div>
-        <div className="prop-row">
-          <span>Not Passable</span>
-          <span>{map.totalNotPassable}</span>
-        </div>
+    <div className={styles.panel}>
+      <div className={styles.tabs}>
+        <button
+          className={`${styles.tab} ${activeTab === "cell" ? styles.active : ""}`}
+          onClick={() => setActiveTab("cell")}
+        >
+          Cell Info
+        </button>
+        <button
+          className={`${styles.tab} ${activeTab === "selection" ? styles.active : ""}`}
+          onClick={() => setActiveTab("selection")}
+        >
+          Selection
+        </button>
+        <button
+          className={`${styles.tab} ${activeTab === "map" ? styles.active : ""}`}
+          onClick={() => setActiveTab("map")}
+        >
+          Map Info
+        </button>
       </div>
-      {tile && (
-        <div className="properties-section">
-          <h4>Tile ({focusedTile.x}, {focusedTile.y})</h4>
-          <div className="prop-row">
-            <span>Tile #</span>
-            <span>{tile.tileNumber}</span>
+
+      <div className={styles.content}>
+        {activeTab === "cell" && (
+          <div className={styles.grid}>
+            <span className={styles.label}>Position:</span>
+            <span className={styles.value}>
+              ({focusedTile.x}, {focusedTile.y})
+            </span>
+
+            <span className={styles.label}>Tile ID:</span>
+            <span className={styles.value}>
+              {cellData?.tile ?? "—"}
+            </span>
+
+            <span className={styles.label}>Object ID:</span>
+            <span className={styles.value}>
+              {cellData?.object ?? "—"}
+            </span>
+
+            <span className={styles.label}>Passable:</span>
+            <span className={styles.value}>
+              {cellData?.pass ? "Yes" : "No"}
+            </span>
           </div>
-          <div className="prop-row">
-            <span>Object #</span>
-            <span>{tile.objectNumber}</span>
+        )}
+
+        {activeTab === "selection" && (
+          <div className={styles.grid}>
+            {selectedTile !== null ? (
+              <>
+                <span className={styles.label}>Type:</span>
+                <span className={styles.value}>Tile</span>
+
+                <span className={styles.label}>ID:</span>
+                <span className={styles.value}>{selectedTile}</span>
+
+                <span className={styles.label}>Preview:</span>
+                <div className={styles.thumbnail}>
+                  {/* Tile thumbnail would render here */}
+                </div>
+              </>
+            ) : selectedObject !== null ? (
+              <>
+                <span className={styles.label}>Type:</span>
+                <span className={styles.value}>Object</span>
+
+                <span className={styles.label}>ID:</span>
+                <span className={styles.value}>{selectedObject}</span>
+
+                <span className={styles.label}>Preview:</span>
+                <div className={styles.thumbnail}>
+                  {/* Object thumbnail would render here */}
+                </div>
+              </>
+            ) : (
+              <span className={styles.label}>No selection</span>
+            )}
           </div>
-          <div className="prop-row">
-            <span>Passable</span>
-            <span>{tile.passable ? "Yes" : "No"}</span>
+        )}
+
+        {activeTab === "map" && (
+          <div className={styles.grid}>
+            <span className={styles.label}>Name:</span>
+            <input
+              type="text"
+              className={styles.editableValue}
+              value={map.name}
+              onChange={(e) => setMapName(e.target.value)}
+            />
+
+            <span className={styles.label}>Dimensions:</span>
+            <span className={styles.value}>
+              {map.size.width} × {map.size.height}
+            </span>
+
+            <span className={styles.label}>Total Cells:</span>
+            <span className={styles.value}>
+              {map.size.width * map.size.height}
+            </span>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
