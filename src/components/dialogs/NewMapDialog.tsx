@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Dialog } from "./Dialog";
+import { FileText } from "lucide-react";
+import { Dialog, DialogButtonPrimary, DialogButtonSecondary } from "./Dialog";
+import styles from "./Dialog.module.css";
 
 interface NewMapDialogProps {
   open: boolean;
@@ -8,46 +10,62 @@ interface NewMapDialogProps {
 }
 
 export function NewMapDialog({ open, onClose, onConfirm }: NewMapDialogProps) {
-  const [width, setWidth] = useState(30);
-  const [height, setHeight] = useState(20);
+  const [width, setWidth] = useState(256);
+  const [height, setHeight] = useState(256);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (width >= 1 && width <= 400 && height >= 1 && height <= 400) {
-      onConfirm(width, height);
-      onClose();
+  const handleConfirm = () => {
+    if (width < 1 || width > 1024) {
+      setError("Width must be between 1 and 1024");
+      return;
     }
+    if (height < 1 || height > 1024) {
+      setError("Height must be between 1 and 1024");
+      return;
+    }
+    onConfirm(width, height);
+    onClose();
+    setError("");
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="New Map">
-      <form onSubmit={handleSubmit} className="dialog-form">
-        <div className="form-row">
-          <label>Width</label>
-          <input
-            type="number"
-            min={1}
-            max={400}
-            value={width}
-            onChange={(e) => setWidth(Number(e.target.value))}
-            autoFocus
-          />
-        </div>
-        <div className="form-row">
-          <label>Height</label>
-          <input
-            type="number"
-            min={1}
-            max={400}
-            value={height}
-            onChange={(e) => setHeight(Number(e.target.value))}
-          />
-        </div>
-        <div className="dialog-actions">
-          <button type="submit" className="btn-primary">Create</button>
-          <button type="button" onClick={onClose}>Cancel</button>
-        </div>
-      </form>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="New Map"
+      icon={<FileText />}
+      footer={
+        <>
+          <DialogButtonSecondary onClick={onClose}>Cancel</DialogButtonSecondary>
+          <DialogButtonPrimary onClick={handleConfirm}>Create</DialogButtonPrimary>
+        </>
+      }
+    >
+      <div className={styles.formGroup}>
+        <label className={styles.formLabel}>Width (cells)</label>
+        <input
+          type="number"
+          className={styles.formInput}
+          value={width}
+          onChange={(e) => setWidth(Number(e.target.value))}
+          min={1}
+          max={1024}
+        />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label className={styles.formLabel}>Height (cells)</label>
+        <input
+          type="number"
+          className={styles.formInput}
+          value={height}
+          onChange={(e) => setHeight(Number(e.target.value))}
+          min={1}
+          max={1024}
+        />
+      </div>
+
+      {error && <div className={styles.formError}>{error}</div>}
     </Dialog>
   );
 }

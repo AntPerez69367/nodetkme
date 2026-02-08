@@ -1,43 +1,99 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import { X } from "lucide-react";
+import styles from "./Dialog.module.css";
 
 interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  icon?: ReactNode;
   children: ReactNode;
+  footer?: ReactNode;
 }
 
-export function Dialog({ open, onClose, title, children }: DialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
+export function Dialog({ open, onClose, title, icon, children, footer }: DialogProps) {
   useEffect(() => {
-    const el = dialogRef.current;
-    if (!el) return;
-    if (open && !el.open) {
-      el.showModal();
-    } else if (!open && el.open) {
-      el.close();
-    }
-  }, [open]);
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [open, onClose]);
+
+  if (!open) return null;
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="dialog"
-      onClose={onClose}
+    <div
+      className={styles.backdrop}
       onClick={(e) => {
-        if (e.target === dialogRef.current) onClose();
+        if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="dialog-inner">
-        <div className="dialog-header">
-          <span className="dialog-title">{title}</span>
-          <button className="dialog-close" onClick={onClose}>
-            &times;
+      <div className={styles.dialog} role="dialog" aria-modal="true">
+        <div className={styles.header}>
+          <div className={styles.title}>
+            {icon}
+            <span>{title}</span>
+          </div>
+          <button className={styles.closeButton} onClick={onClose} aria-label="Close">
+            <X />
           </button>
         </div>
-        <div className="dialog-body">{children}</div>
+
+        <div className={styles.content}>{children}</div>
+
+        {footer && <div className={styles.footer}>{footer}</div>}
       </div>
-    </dialog>
+    </div>
+  );
+}
+
+// Export button components
+export function DialogButtonPrimary({
+  children,
+  onClick,
+  disabled,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button className={styles.buttonPrimary} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+
+export function DialogButtonSecondary({
+  children,
+  onClick,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+}) {
+  return (
+    <button className={styles.buttonSecondary} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+export function DialogButtonDestructive({
+  children,
+  onClick,
+  disabled,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button className={styles.buttonDestructive} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
   );
 }
