@@ -6,7 +6,7 @@ interface AssetGridProps {
     id: number;
     thumbnail: string | ReactNode;
   }>;
-  selectedId?: number;
+  selectedId?: number | null;
   onSelect: (id: number) => void;
   thumbnailSize: number;
   emptyMessage?: string;

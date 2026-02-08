@@ -25,8 +25,11 @@ export interface EditorState {
   isEditable: boolean;
   focusedTile: Point;
   statusText: string;
+  statusMessage: string; // Alias for statusText for UI consistency
   assetsLoaded: boolean;
   renderVersion: number;
+  selectedTile: number | null;
+  selectedObject: number | null;
 
   // Undo/redo
   undoStack: MapAction[];
@@ -44,6 +47,9 @@ export interface EditorState {
   setFocusedTile: (tile: Point) => void;
   setStatus: (text: string) => void;
   setAssets: (assets: RenderAssets) => void;
+  setSelectedTile: (id: number | null) => void;
+  setSelectedObject: (id: number | null) => void;
+  setMapName: (name: string) => void;
   addUndoAction: (action: MapAction) => void;
   undo: () => void;
   redo: () => void;
@@ -64,8 +70,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   isEditable: true,
   focusedTile: { x: -1, y: -1 },
   statusText: "",
+  statusMessage: "",
   assetsLoaded: false,
   renderVersion: 0,
+  selectedTile: null,
+  selectedObject: null,
   undoStack: [],
   redoStack: [],
 
@@ -111,7 +120,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setFocusedTile: (tile) => set({ focusedTile: tile }),
-  setStatus: (text) => set({ statusText: text }),
+  setStatus: (text) => set({ statusText: text, statusMessage: text }),
 
   setAssets: (assets) => {
     get().renderer.setAssets(assets);
@@ -119,6 +128,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       assetsLoaded: true,
       renderVersion: s.renderVersion + 1,
     }));
+  },
+
+  setSelectedTile: (id) => set({ selectedTile: id }),
+  setSelectedObject: (id) => set({ selectedObject: id }),
+  setMapName: (name) => {
+    get().map.name = name;
+    set({ renderVersion: get().renderVersion + 1 });
   },
 
   addUndoAction: (action) =>

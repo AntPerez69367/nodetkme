@@ -21,6 +21,8 @@ export type AssetLoadingStatus =
 export function useAssets() {
   const setAssets = useEditorStore((s) => s.setAssets);
   const [status, setStatus] = useState<AssetLoadingStatus>({ state: "idle" });
+  const [tilesets, setTilesets] = useState<any>(null);
+  const [objectInfo, setObjectInfo] = useState<ObjectInfoEntry[] | null>(null);
 
   const loadFromFiles = useCallback(
     async (fileList: FileList | File[]) => {
@@ -78,6 +80,8 @@ export function useAssets() {
         };
 
         setAssets(assets);
+        setTilesets(tileEpf);
+        setObjectInfo(objectInfos);
         setStatus({ state: "loaded" });
       } catch (e) {
         setStatus({
@@ -89,7 +93,7 @@ export function useAssets() {
     [setAssets],
   );
 
-  return { status, loadFromFiles };
+  return { status, loadFromFiles, tilesets, objectInfo };
 }
 
 async function loadPalette(

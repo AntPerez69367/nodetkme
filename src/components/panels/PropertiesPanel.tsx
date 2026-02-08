@@ -14,7 +14,7 @@ export function PropertiesPanel() {
   const setMapName = useEditorStore((s) => s.setMapName);
 
   // Get cell data at focused position
-  const cellData = map.cells[focusedTile.y]?.[focusedTile.x];
+  const cellData = map.getTile(focusedTile.x, focusedTile.y);
 
   return (
     <div className={styles.panel}>
@@ -49,17 +49,17 @@ export function PropertiesPanel() {
 
             <span className={styles.label}>Tile ID:</span>
             <span className={styles.value}>
-              {cellData?.tile ?? "—"}
+              {cellData?.tileNumber ?? "—"}
             </span>
 
             <span className={styles.label}>Object ID:</span>
             <span className={styles.value}>
-              {cellData?.object ?? "—"}
+              {cellData?.objectNumber ?? "—"}
             </span>
 
             <span className={styles.label}>Passable:</span>
             <span className={styles.value}>
-              {cellData?.pass ? "Yes" : "No"}
+              {cellData?.passable ? "Yes" : "No"}
             </span>
           </div>
         )}

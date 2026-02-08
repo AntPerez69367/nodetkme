@@ -13,7 +13,7 @@ export function Sidebar() {
   const [tilesExpanded, setTilesExpanded] = useState(true);
   const [objectsExpanded, setObjectsExpanded] = useState(true);
 
-  const { tilesets, objectInfo } = useAssets();
+  const { tilesets, objectInfo, loadFromFiles } = useAssets();
   const selectedTile = useEditorStore((s) => s.selectedTile);
   const selectedObject = useEditorStore((s) => s.selectedObject);
   const setSelectedTile = useEditorStore((s) => s.setSelectedTile);
@@ -63,7 +63,6 @@ export function Sidebar() {
     input.multiple = true;
     input.onchange = () => {
       if (input.files) {
-        const { loadFromFiles } = useAssets.getState();
         loadFromFiles(input.files);
       }
     };

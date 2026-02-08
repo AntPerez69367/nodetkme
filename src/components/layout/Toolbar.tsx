@@ -40,7 +40,7 @@ import {
 import { AboutDialog } from "@/components/dialogs/AboutDialog";
 import { SplitMapDialog } from "@/components/dialogs/SplitMapDialog";
 import { JoinMapDialog } from "@/components/dialogs/JoinMapDialog";
-import type { SizeModifier, ToolMode } from "@/core/types";
+import type { SizeModifier } from "@/core/types";
 import styles from "./Toolbar.module.css";
 
 interface ToolbarProps {

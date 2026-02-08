@@ -14,6 +14,11 @@ export function StatusBar() {
     paintTile: "Paint Tile",
     paintObject: "Paint Object",
     togglePass: "Toggle Pass",
+    copyTile: "Copy Tile",
+    copyObject: "Copy Object",
+    copyBoth: "Copy Both",
+    floodFill: "Flood Fill",
+    fillAll: "Fill All",
   };
 
   return (
